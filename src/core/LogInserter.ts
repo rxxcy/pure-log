@@ -2,6 +2,13 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { ConfigHelper } from '../utils/ConfigHelper';
 import { TemplateManager } from '../utils/TemplateManager';
+import {
+  appendManagementMarker,
+  isSupportedLanguage,
+  requiresSpecialBlock
+} from '../utils/LanguageSupport';
+import { isOffsetInsideAstroFrontmatter } from '../utils/AstroFrontmatter';
+import { getFmtImportEdit } from '../utils/GoImportHelper';
 
 export class LogInserter {
   async insertLog() {
@@ -12,8 +19,11 @@ export class LogInserter {
     const lineIndex = selection.active.line;
     const lineText = document.lineAt(lineIndex).text;
     const languageId = document.languageId;
-    // 调试用：显示当前识别到的语言
-    vscode.window.showInformationMessage(`PureLog: Detected language is "${languageId}"`);
+
+    if (!isSupportedLanguage(languageId)) {
+      vscode.window.showInformationMessage(`PureLog: Language "${languageId}" is not supported.`);
+      return;
+    }
 
     let variable = document.getText(selection).trim();
     if (!variable) {
@@ -24,7 +34,7 @@ export class LogInserter {
     }
     if (!variable) variable = 'log';
 
-    if (['vue', 'svelte', 'astro'].includes(languageId)) {
+    if (requiresSpecialBlock(languageId)) {
       if (!this.isInsideScriptBlock(document, selection.active, languageId)) {
         vscode.window.showInformationMessage(`PureLog: Please insert inside ${languageId === 'astro' ? 'Frontmatter' : '<script>'} block.`);
         return;
@@ -34,16 +44,21 @@ export class LogInserter {
     const prefix = ConfigHelper.getPrefix();
     const fileName = path.basename(document.fileName);
     const template = TemplateManager.getTemplate(languageId, true);
-    
+    if (!template) {
+      vscode.window.showInformationMessage(`PureLog: Language "${languageId}" is not supported.`);
+      return;
+    }
+
     const logContent = TemplateManager.resolve(template, {
       prefix,
       fileName,
       line: lineIndex + 2,
       variable
     });
+    const managedLogContent = appendManagementMarker(logContent, languageId);
 
     const indentation = lineText.match(/^\s*/)?.[0] || '';
-    const insertText = `\n${indentation}${logContent}`;
+    const insertText = `\n${indentation}${managedLogContent}`;
 
     await editor.edit((editBuilder) => {
       const endOfLine = document.lineAt(lineIndex).range.end;
@@ -51,7 +66,7 @@ export class LogInserter {
     });
 
     if (languageId === 'go') {
-      await this.checkAndImportFmt(document);
+      await this.checkAndImportFmt(editor);
     }
   }
 
@@ -60,15 +75,7 @@ export class LogInserter {
     const offset = document.offsetAt(position);
 
     if (languageId === 'astro') {
-      // Astro 识别顶部的 --- ... --- 区域
-      const astroRegex = /^---([\s\S]*?)---/m;
-      const match = astroRegex.exec(text);
-      if (match) {
-        const start = match.index;
-        const end = start + match[0].length;
-        return offset >= start && offset <= end;
-      }
-      return false;
+      return isOffsetInsideAstroFrontmatter(text, offset);
     }
 
     // Vue 和 Svelte 统一识别 <script> 块
@@ -84,21 +91,19 @@ export class LogInserter {
     return false;
   }
 
-  private async checkAndImportFmt(document: vscode.TextDocument) {
+  private async checkAndImportFmt(editor: vscode.TextEditor) {
+    const document = editor.document;
     const text = document.getText();
-    if (/\bimport\s+([^{}\n]*\b"fmt"|(?=[^]*?\b"fmt")\([^)]+\))/g.test(text)) {
+    const edit = getFmtImportEdit(text);
+    if (!edit) {
       return;
     }
 
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) return;
-
     await editor.edit((editBuilder) => {
-      const packageMatch = text.match(/^package\s+\w+/m);
-      if (packageMatch && packageMatch.index !== undefined) {
-        const insertPos = document.positionAt(packageMatch.index + packageMatch[0].length);
-        editBuilder.insert(insertPos, '\n\nimport "fmt"');
-      }
+      editBuilder.replace(
+        new vscode.Range(document.positionAt(edit.start), document.positionAt(edit.end)),
+        edit.newText
+      );
     });
   }
 }

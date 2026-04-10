@@ -25,7 +25,19 @@
 		"pure-log"
 	],
 	"activationEvents": [
-		"*"
+		"onCommand:pure-log.insertLog",
+		"onCommand:pure-log.deleteLogs",
+		"onCommand:pure-log.toggleLogs"
+	],
+	"files": [
+		"dist",
+		"resources",
+		"package.json",
+		"package.nls.json",
+		"package.nls.zh-cn.json",
+		"README.md",
+		"README.zh-CN.md",
+		"LICENSE"
 	],
 	"main": "./dist/extension.js",
 	"scripts": {

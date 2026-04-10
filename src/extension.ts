@@ -3,10 +3,6 @@ import { LogInserter } from './core/LogInserter';
 import { LogCleaner } from './core/LogCleaner';
 
 export function activate(context: vscode.ExtensionContext) {
-  // 增加显式弹窗，确认插件已加载
-  vscode.window.showInformationMessage('Pure Log is now active!');
-  console.log('Pure Log extension is active');
-
   const logInserter = new LogInserter();
   const logCleaner = new LogCleaner();
 
