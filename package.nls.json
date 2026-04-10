@@ -1,0 +1,10 @@
+{
+  "extension.description": "A pure, ad-free log helper for professional developers.",
+  "command.insertLog": "PureLog: Insert Log",
+  "command.deleteLogs": "PureLog: Delete All Logs",
+  "command.toggleLogs": "PureLog: Toggle (Comment/Uncomment) Logs",
+  "config.prefix.description": "The prefix added to each log (e.g., emojis).",
+  "config.templates.description": "Custom log templates for different languages. Use placeholders: %p (prefix), %f (file), %l (line), %v (variable).",
+  "config.includeFileName.description": "Whether to include the file name in the log.",
+  "config.includeLineNumber.description": "Whether to include the line number in the log."
+}

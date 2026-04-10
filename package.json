@@ -1,0 +1,113 @@
+{
+  "name": "pure-log",
+  "displayName": "Pure Log",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "pure-log",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rxxcy/pure-log"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "log",
+    "console",
+    "debug",
+    "print",
+    "pure-log"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "vscode:prepublish": "pnpm run build",
+    "dev": "tsup src/extension.ts --format cjs --external vscode --watch",
+    "build": "tsup src/extension.ts --format cjs --external vscode --clean --minify",
+    "compile": "tsup src/extension.ts --format cjs --external vscode",
+    "watch": "tsup src/extension.ts --format cjs --external vscode --watch",
+    "package": "vsce package"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "pure-log.insertLog",
+        "title": "%command.insertLog%",
+        "category": "PureLog"
+      },
+      {
+        "command": "pure-log.deleteLogs",
+        "title": "%command.deleteLogs%",
+        "category": "PureLog"
+      },
+      {
+        "command": "pure-log.toggleLogs",
+        "title": "%command.toggleLogs%",
+        "category": "PureLog"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "pure-log.insertLog",
+        "key": "shift+alt+l",
+        "mac": "shift+alt+l",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "pure-log.deleteLogs",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "pure-log.toggleLogs",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Pure Log",
+      "properties": {
+        "pure-log.prefix": {
+          "type": "string",
+          "default": "🚀",
+          "description": "%config.prefix.description%"
+        },
+        "pure-log.templates": {
+          "type": "object",
+          "default": {},
+          "description": "%config.templates.description%",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "pure-log.includeFileName": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.includeFileName.description%"
+        },
+        "pure-log.includeLineNumber": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.includeLineNumber.description%"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.75.0",
+    "@types/node": "16.x",
+    "typescript": "^4.9.5",
+    "tsup": "^6.7.0",
+    "@vscode/vsce": "^2.19.0"
+  }
+}

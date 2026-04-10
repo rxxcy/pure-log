@@ -1,0 +1,10 @@
+{
+  "extension.description": "为专业开发者打造的纯净、无广告日志辅助插件。",
+  "command.insertLog": "PureLog: 插入日志",
+  "command.deleteLogs": "PureLog: 删除所有日志",
+  "command.toggleLogs": "PureLog: 切换 (注释/取消注释) 日志",
+  "config.prefix.description": "插入日志时的前缀（例如表情符号）。",
+  "config.templates.description": "针对不同语言的自定义日志模板。可用占位符：%p (前缀), %f (文件名), %l (行号), %v (变量名)。",
+  "config.includeFileName.description": "日志中是否包含文件名。",
+  "config.includeLineNumber.description": "日志中是否包含行号。"
+}
